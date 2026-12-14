@@ -1,0 +1,15 @@
+/* Legal pages: paper text on the emerald ink frame, one readable column. */
+.lg { min-height: 100vh; background: var(--ap-frame); color: #f7faf8; font-family: var(--font-ui); }
+.lg .mk-l { stroke: #f7faf8; }
+.lg-head { padding: 16px max(24px, env(safe-area-inset-left)); }
+.lg-main { max-width: 40rem; margin: 0 auto; padding: 32px max(24px, env(safe-area-inset-left)) 64px; }
+.lg-main h1 { margin: 0 0 8px; font-family: var(--font-display), "Arial Black", sans-serif; font-weight: 900; font-size: var(--type-large-title); line-height: 1.07; letter-spacing: -0.02em; }
+.lg-main h2 { margin: 48px 0 12px; font-size: var(--type-title-3); line-height: 1.15; font-weight: 600; }
+.lg-main p { margin: 0 0 16px; color: rgb(247 250 248 / 0.8); }
+.lg-main .updated { margin-top: 32px; font-size: var(--type-caption-2); color: rgb(247 250 248 / 0.66); }
+.lg-main a, .lg-foot a { color: #f7faf8; text-underline-offset: 3px; }
+.lg-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; max-width: 40rem; margin: 0 auto; padding: 24px max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-bottom)); border-top: 1px solid rgb(247 250 248 / 0.14); font-size: var(--type-footnote-1); color: rgb(247 250 248 / 0.66); }
+.lg-foot nav { display: flex; gap: 4px; margin-left: -12px; }
+.lg .hm-foot-icon { color: rgb(247 250 248 / 0.72); }
+.lg .hm-foot-icon:hover { color: #f7faf8; background: rgb(247 250 248 / 0.08); }
+.lg :focus-visible { outline: 2px solid var(--ap-amber); outline-offset: 2px; }

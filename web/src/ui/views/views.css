@@ -1,0 +1,104 @@
+/* Reading views: wording, versions, compare, since review, and the answer popup. */
+.vw { display: grid; gap: 24px; }
+.vw-head { display: grid; gap: 8px; }
+.vw-h2 { font-size: 19px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+.vw-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.vw-row > .ap-field { flex: 1 1 180px; }
+.vw-count { font-size: 13px; color: var(--ap-quiet); }
+.vw-empty { padding: 24px; border: 1.5px dashed var(--ap-line); border-radius: 24px; font-size: 14px; line-height: 1.5; color: var(--ap-quiet); text-align: center; }
+
+/* The version in force: a status card like the latest check. */
+.vw-version .ap-label { padding: 0; }
+.vw-version { display: grid; gap: 8px; padding: 16px 24px; border-radius: 20px; background: var(--ap-emerald-wash); }
+.vw-version-head { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.vw-version-head strong { font-weight: 600; color: var(--ap-emerald); }
+.src { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--ap-emerald); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.src svg { flex: none; }
+
+/* A provision: a white card, its number in an emerald chip, the wording in a serif. */
+.pv-list { display: grid; gap: 12px; list-style: none; padding: 0; }
+.pv { display: grid; gap: 12px; padding: 24px; border: 1px solid var(--ap-line); border-radius: 24px; background: var(--ap-card); box-shadow: 0 1px 2px rgb(6 35 26 / 0.04); }
+.pv-title { display: flex; align-items: baseline; gap: 12px; font-size: 16px; font-weight: 600; line-height: 1.35; }
+.pv-ref { flex: none; min-width: 32px; padding: 4px 8px; border-radius: 8px; background: var(--ap-emerald-wash); color: var(--ap-emerald); font-size: 13px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.pv-meta { font-size: 12px; color: var(--ap-quiet); }
+.pv-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.statute { display: grid; gap: 12px; font-family: var(--font-law); font-size: 17px; line-height: 1.6; color: var(--ap-ink); }
+.statute p { overflow-wrap: anywhere; }
+.statute-head { font-family: var(--font-ui); font-size: 14px; font-weight: 600; }
+.statute-notes { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--ap-line); font-family: var(--font-ui); font-size: 12px; font-weight: 600; color: var(--ap-quiet); }
+
+/* History inside a provision. */
+.pv-history { display: grid; gap: 12px; padding: 16px; border-radius: 20px; background: var(--ap-wash); }
+.ln-list { display: grid; list-style: none; padding: 0; }
+.ln-list li { display: grid; grid-template-columns: 144px minmax(0, 1fr); gap: 4px 16px; padding: 12px 4px; border-top: 1px solid var(--ap-line); font-size: 14px; line-height: 1.45; }
+.ln-list li:last-child { border-bottom: 1px solid var(--ap-line); }
+.ln-date { font-size: 13px; color: var(--ap-quiet); font-variant-numeric: tabular-nums; }
+.ln-cite { display: block; margin-top: 4px; font-size: 12px; color: var(--ap-quiet); }
+
+/* Versions: rows like earlier checks. */
+.tl { list-style: none; padding: 0; border-radius: 24px; background: var(--ap-card); border: 1px solid var(--ap-line); overflow: hidden; }
+.tl li + li { border-top: 1px solid var(--ap-line); }
+.tl-row { display: grid; grid-template-columns: 32px 176px minmax(0, 1fr); align-items: center; gap: 4px 16px; width: 100%; min-height: 64px; padding: 12px 24px 12px 16px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color var(--motion-state) ease; }
+.tl-row:hover { background: var(--ap-wash); }
+.tl-row[aria-current="date"] { background: var(--ap-emerald-wash); }
+.tl-date { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tl-body { display: grid; gap: 4px; font-size: 14px; }
+.tl-body span + span { font-size: 12px; color: var(--ap-quiet); }
+.tag { display: inline-flex; align-items: center; width: fit-content; padding: 4px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; line-height: 1.2; }
+.tag-now { background: var(--ap-emerald); color: var(--ap-on-emerald); }
+.tag-modified, .tag-removed { background: var(--ap-amber-wash); color: var(--ap-amber-text); }
+.tag-added { background: var(--ap-emerald-wash); color: var(--ap-emerald); }
+
+/* Compare: a summary card, then one card per changed provision. */
+.cr-summary { display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-radius: 20px; background: var(--ap-amber-wash); font-size: 15px; font-weight: 600; line-height: 1.4; }
+.cr-summary.is-calm { background: var(--ap-emerald-wash); }
+.cr-list { display: grid; gap: 12px; list-style: none; padding: 0; }
+.cr-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 12px; }
+.side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.side-col { display: grid; align-content: start; gap: 8px; padding: 16px; border-radius: 16px; background: var(--ap-wash); }
+.side-label { font-size: 12px; font-weight: 600; color: var(--ap-quiet); }
+.side-text { font-family: var(--font-law); font-size: 16px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.side-text ins { background: var(--ap-emerald-wash); color: var(--ap-emerald); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.side-text del { background: var(--ap-amber-wash); color: var(--ap-amber-text); text-decoration: line-through; text-decoration-thickness: 2px; }
+.side-text em { font-family: var(--font-ui); font-size: 13px; color: var(--ap-quiet); }
+
+/* Sign-off: a quiet row that turns emerald once signed. */
+.so { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 8px 8px 8px 16px; border: 1px solid var(--ap-line); border-radius: 9999px; }
+.so-t { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ap-quiet); }
+.so.is-on { border-color: var(--ap-emerald); background: var(--ap-emerald-wash); }
+.so.is-on .so-t { color: var(--ap-emerald); font-weight: 600; }
+
+/* Notices: refusal and load failure. Amber, with a heading, never colour alone. */
+.nt { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px 16px; padding: 24px; border: 1px solid color-mix(in srgb, var(--ap-amber) 45%, transparent); border-radius: 24px; background: var(--ap-amber-wash); }
+.nt-body { display: grid; gap: 8px; justify-items: start; }
+.nt-title { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.nt p { font-size: 14px; line-height: 1.5; color: var(--ap-ink-2); }
+
+/* Review: record form and past reviews. */
+.rv-card { display: grid; gap: 16px; padding: 24px; border: 1px solid var(--ap-line); border-radius: 24px; background: var(--ap-card); }
+.rv-card .vw-row > .ap-field:last-child { flex-basis: 260px; }
+
+/* Answer popup. */
+.an { display: grid; gap: 16px; text-align: left; }
+.an-q { padding: 12px 16px; border-radius: 16px; background: var(--ap-wash); font-size: 14px; line-height: 1.45; color: var(--ap-ink-2); }
+.an-text { display: grid; gap: 12px; font-size: 15px; line-height: 1.6; }
+.an-cite { display: inline-grid; place-items: center; min-width: 22px; height: 20px; margin: 0 2px; padding: 0 4px; border-radius: 6px; background: var(--ap-emerald-wash); color: var(--ap-emerald); font-size: 11px; font-weight: 600; vertical-align: 2px; }
+.an-check { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ap-emerald); }
+.an-check.is-amber { color: var(--ap-amber-text); }
+.an-src { border-top: 1px solid var(--ap-line); }
+.an-src summary { display: flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--ap-ink-2); cursor: pointer; }
+.an-src ol { display: grid; gap: 8px; max-height: 280px; overflow: auto; padding: 0; list-style: none; }
+.an-src li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; padding: 12px; border-radius: 12px; background: var(--ap-wash); font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.an-form { display: grid; gap: 12px; }
+.an-try { display: flex; flex-wrap: wrap; gap: 8px; }
+.an-try button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--ap-line); border-radius: 22px; background: var(--ap-card); color: var(--ap-ink-2); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.an-try button:hover { border-color: var(--ap-emerald); color: var(--ap-ink); }
+
+@media (max-width: 700px) {
+  .side { grid-template-columns: 1fr; }
+  .pv { padding: 16px; }
+  .tl-row { grid-template-columns: 24px minmax(0, 1fr); padding: 12px 16px 12px 12px; }
+  .tl-body { grid-column: 2; }
+  .ln-list li { grid-template-columns: 1fr; }
+  .nt { grid-template-columns: 1fr; padding: 16px; }
+}

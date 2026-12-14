@@ -17,7 +17,7 @@ from .ingest import open_graph
 from .pipeline import Lagrange
 from .service import Refusal, Service
 
-WEB = config.ROOT / "web" / "dist"
+WEB = config.ROOT / "web" / "out"
 
 
 @asynccontextmanager
@@ -158,11 +158,13 @@ async def ask(request: Request, body: AskBody):
 
 
 if WEB.exists():
-    app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
+    app.mount("/_next", StaticFiles(directory=WEB / "_next"), name="next")
 
     @app.get("/{path:path}", include_in_schema=False)
     async def web(path: str):
-        target = WEB / path
-        if path and target.is_file() and WEB in target.resolve().parents:
-            return FileResponse(target)
+        for target in (WEB / path, WEB / f"{path.rstrip('/')}.html"):
+            if path and target.is_file() and WEB in target.resolve().parents:
+                return FileResponse(target)
+        if path:
+            return FileResponse(WEB / "404.html", status_code=404)
         return FileResponse(WEB / "index.html")

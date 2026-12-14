@@ -1,0 +1,86 @@
+/* Shared interface foundations. See DESIGN.md. Spacing only from 4 8 12 16 24 32 48 64 96. */
+:root {
+  --font-ui: var(--font-sans), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-law: var(--font-serif), Georgia, serif;
+  --type-large-title: 2.25rem;
+  --type-title-1: 2.125rem;
+  --type-title-2: 1.75rem;
+  --type-title-3: 1.1875rem;
+  --type-body: 1rem;
+  --type-caption-1: .9375rem;
+  --type-caption-2: .875rem;
+  --type-footnote-1: .8125rem;
+  --type-footnote-2: .75rem;
+  --leading-prose: 1.5;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --target-min: 2.75rem;
+  --layer-navigation: 10;
+  --layer-overlay: 20;
+  --motion-feedback: 120ms;
+  --motion-state: 200ms;
+  --motion-panel: 280ms;
+  --ease-arrive: cubic-bezier(.22, 1, .36, 1);
+  --focus-width: .1875rem;
+
+  /* Colour, light: deep emerald ink frame, near-white paper, emerald primary, amber for warnings and changes. */
+  color-scheme: light;
+  --ap-frame: #06231a;
+  --ap-paper: #f7faf8;
+  --ap-card: #ffffff;
+  --ap-rail: #eef4f1;
+  --ap-ink: #0f1f19;
+  --ap-ink-2: #3a4d45;
+  --ap-quiet: #5b6c64;
+  --ap-line: #dbe5e0;
+  --ap-wash: #ebf2ee;
+  --ap-emerald: #0b6b4a;
+  --ap-emerald-hover: #085a3e;
+  --ap-emerald-wash: #dcefe6;
+  --ap-on-emerald: #f7faf8;
+  --ap-amber: #e3a531;
+  --ap-amber-text: #875000;
+  --ap-amber-wash: #fbf0d9;
+  --ap-on-amber: #1d1405;
+  --ap-shadow: 0 1px 2px rgb(6 35 26 / 0.05), 0 18px 36px -18px rgb(6 35 26 / 0.28);
+  --ap-glass: rgb(247 250 248 / 0.66);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ap-frame: #020f0a;
+    --ap-paper: #0c1a15;
+    --ap-card: #12241d;
+    --ap-rail: #091510;
+    --ap-ink: #e6efea;
+    --ap-ink-2: #bccac3;
+    --ap-quiet: #93a69d;
+    --ap-line: #24392f;
+    --ap-wash: #172c24;
+    --ap-emerald: #5fd3a1;
+    --ap-emerald-hover: #7fe0b6;
+    --ap-emerald-wash: #143a2b;
+    --ap-on-emerald: #04170f;
+    --ap-amber: #f0b84a;
+    --ap-amber-text: #f3c66d;
+    --ap-amber-wash: #392b12;
+    --ap-on-amber: #1d1405;
+    --ap-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 18px 36px -18px rgb(0 0 0 / 0.7);
+    --ap-glass: rgb(12 26 21 / 0.66);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-feedback: .01ms; --motion-state: .01ms; --motion-panel: .01ms; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

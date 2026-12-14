@@ -2,7 +2,7 @@
 
 The API answers what a UK law said on a date, what changed between two dates, and what changed since a team last reviewed it. Every answer names the version it read, the dates that version was in force, and the legislation.gov.uk page it came from.
 
-Start it with `uv run uvicorn lagrange.api:app --port 8600`. It also serves the web app from `web/dist` when that has been built. FastAPI publishes the full schema at `/docs` and `/openapi.json`.
+Start it with `uv run uvicorn lagrange.api:app --port 8600`. It also serves the web app from `web/out` when that has been built. FastAPI publishes the full schema at `/docs` and `/openapi.json`.
 
 Laws are addressed by key, for example `equality_act_2010__part_14`; `GET /api/laws` lists them all. Dates are ISO dates (`2012-06-01`), and a date means the law as it stood at the end of that day.
 

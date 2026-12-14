@@ -35,3 +35,13 @@
 .sm-hint { font-size: 13px; color: var(--sm-muted); white-space: nowrap; }
 .sm-badge { padding: 3px 9px; border-radius: 8px; background: var(--sm-badge-bg); color: var(--sm-badge-fg); font-size: 12px; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .sm-panel { animation: none; } .sm-caret { transition: none; } }
+/* Searchable panel: a search pill pinned at the top, the rows scroll under it. */
+.sm-panel-search { display: flex; flex-direction: column; padding: 8px; overflow: hidden; max-height: 380px; }
+.sm-search { flex: none; display: flex; align-items: center; gap: 10px; min-height: 48px; margin-bottom: 6px; padding: 0 14px; border: 1px solid var(--sm-line); border-radius: 9999px; background: var(--sm-hover); }
+.sm-search:focus-within { border-color: var(--sm-focus); background: var(--sm-bg); }
+.sm-search svg { width: 16px; height: 16px; fill: var(--sm-muted); flex: none; }
+.sm-search input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; color: var(--sm-fg); font: inherit; font-size: 16px; outline: none; }
+.sm-search input::-webkit-search-cancel-button { display: none; }
+.sm-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; outline: none; }
+.sm-empty { padding: 14px 12px; font-size: 14px; line-height: 1.45; color: var(--sm-muted); }
+.sm .sm-search input:focus, .sm .sm-search input:focus-visible { outline: none; }

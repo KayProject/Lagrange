@@ -66,3 +66,16 @@ export function longDate(iso: string | null | undefined): string {
 }
 
 export const actPart = (title: string) => title.replace(" - ", ", ");
+
+export type Watch = { law: string; title: string; last_review: Review | null; latest_version: string };
+export type Answer = {
+  answer: string; refused: boolean;
+  sources?: { n: number; text: string }[];
+  citations?: { ok: boolean; unknown: number[]; uncited: string[]; unsupported: { sentence: string; cited: number[]; missing: string[] }[] };
+};
+
+export const more = {
+  watchlist: (team: string) => call<Watch[]>(`/api/watchlist?${q({ team })}`),
+  watch: (team: string, law: string) => call<{ id: string }>("/api/watchlist", { method: "POST", body: JSON.stringify({ team, law }) }),
+  ask: (question: string) => call<Answer>("/api/ask", { method: "POST", body: JSON.stringify({ question }) }),
+};
