@@ -31,13 +31,29 @@ Team reviews are SelfGraph decision records, watchlists are preferences, and sig
 
 ## Accuracy
 
-On VersionQA-Legal (547 questions from the VersionRAG paper, [arXiv 2510.08109](https://arxiv.org/abs/2510.08109)), Lagrange is measured against plain vector RAG over the same text, with the same answering model and the same marker. Both use open models on NVIDIA NIM: `nvidia/nemotron-3.5-super-vl-120b-a12b` answers, `nvidia/nemotron-3.5-embed-1b` embeds for the baseline, and `nvidia/nemotron-3-ultra-550b-a55b` marks each answer right or wrong against the reference. Groq's `openai/gpt-oss-120b` answers only if NIM fails.
+On VersionQA-Legal (547 questions from the VersionRAG paper, [arXiv 2510.08109](https://arxiv.org/abs/2510.08109)), Lagrange is measured against plain vector RAG over the same text, with the same answering model and the same marker. Both use open models on NVIDIA NIM: `nvidia/nemotron-3.5-super-vl-120b-a12b` answers and `nvidia/nemotron-3.5-embed-1b` embeds for the baseline. A different model marks each answer right or wrong against the reference. Groq's `openai/gpt-oss-120b` answers only if NIM fails, and never marks.
 
 The baseline follows the paper's naive RAG setup: the dataset's own 512-token chunks, the top 5 by cosine similarity, and VersionRAG's answering prompt, copied verbatim. Every refusal counts as wrong, because every one of the 547 questions has an answer in the record. Refusals are measured separately on 97 questions moved to dates before their Act existed, where refusing is the only correct answer.
 
 All tuning was done on VersionQA-Software. No legal question was used to choose a setting.
 
-RESULTS_PLACEHOLDER
+### Results so far
+
+On a stratified sample of 50 legal questions, with `nvidia/nemotron-3-ultra-550b-a55b` marking:
+
+| Question type | Plain RAG | Lagrange |
+|---|---:|---:|
+| Content retrieval | 75.0% | 50.0% |
+| Content retrieval, complex | 50.0% | 37.5% |
+| Content of a specific version | 75.0% | 75.0% |
+| Listing versions | 50.0% | 100.0% |
+| What changed, stated | 33.3% | 88.9% |
+| What changed, implied | 11.1% | 77.8% |
+| **Overall** | **48.0%** | **72.0%** |
+
+Lagrange answers questions about versions and changes far more often, because it reads them from the graph instead of hoping the right chunks come back from a similarity search. Plain RAG did better on plain content questions, where a section is named and its text is enough. Lagrange's passage search often missed the section the question named, so it now reads a named provision's wording as of the date and switches to the Part that holds it. On the 120-question software tuning set that change gained one answer and lost none. The sample above was run before it.
+
+Answers for all 547 questions and the 97 pre-existence probes are written for both systems. They are being marked by a panel of four NIM models (`mistralai/mistral-large-4-1t-a52b`, `minimaxai/minimax-m3.1-flash`, `stepfun-ai/step-5-preview`, `thinkingmachines/inkling-2-small`). Each question is assigned one of them, which marks both systems' answers to it, so every comparison is between answers marked by the same model. The full table will replace this section when marking finishes.
 
 The paper's own numbers used OpenAI models, so they aren't a like-for-like comparison with these. The full tables, including cost and time per question, are in `runs/legal/full/REPORT.md` after a run.
 
@@ -51,7 +67,7 @@ make up                       # start HydraDB on loopback ports 17687, 18443, 19
 make data                     # download VersionQA-Legal and VersionQA-Software at pinned revisions
 make ingest                   # load the laws into SelfGraph, no model calls
 uv run python -m lagrange.ingest --dataset legal --wording   # each provision's wording by date
-make web                      # build the web app
+make web                      # build the web app into web/out
 make serve                    # API and web app on http://localhost:8600
 ```
 
@@ -93,7 +109,7 @@ src/lagrange/
   questions.py   full, smoke, software dev and probe sets
   runner.py      runs a system over a set and records calls, tokens and time per question
   report.py      the results tables
-web/             the web app (React, Vite); design foundations in web/DESIGN.md
+web/             the web app (Next.js, exported as static files the API serves); design foundations in web/DESIGN.md
 ```
 
 ## Data
