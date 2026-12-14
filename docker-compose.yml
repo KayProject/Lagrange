@@ -1,0 +1,35 @@
+# One local HydraDB node. Ports bind to loopback only; usage and query
+# reporting are off.
+services:
+  hydradb:
+    image: ghcr.io/hydra-db/hydradb:0.5.0
+    container_name: lagrange-hydradb
+    ports:
+      - "127.0.0.1:17687:17687"
+      - "127.0.0.1:18443:18443"
+      - "127.0.0.1:19090:19090"
+    environment:
+      CLOUD_PROVIDER: local
+      LOCAL_PATH: /data/store
+      GRAPH_DATA_CACHE_DIR: /data/cache
+      GRAPH_NAMESPACE: default
+      GRAPH_ID: default
+      GRAPH_CELL_ID: cell-0
+      GRAPH_CELLS: cell-0
+      GRAPH_NODE_ID: node-0
+      GRAPH_BOLT_NODE_ADDRESSES: node-0=127.0.0.1:17687
+      GRAPH_ADVERTISED_BOLT_ADDR: 127.0.0.1:17687
+      GRAPH_BOLT_ADDR: 0.0.0.0:17687
+      GRAPH_HTTP_ADDR: 0.0.0.0:18443
+      GRAPH_ADMIN_ADDR: 0.0.0.0:19090
+      GRAPH_AUTH_TOKEN_FILE: /run/hydradb/auth-token
+      GRAPH_ALLOW_PLAINTEXT: "true"
+      GRAPH_WAL_FLUSH_INTERVAL_MS: "1"
+      GRAPH_USAGE_REPORT_ENABLED: "false"
+      GRAPH_QUERY_TELEMETRY_ENABLED: "false"
+      RUST_MIN_STACK: "33554432"
+    volumes:
+      - ./.hydradb/store:/data/store
+      - ./.hydradb/cache:/data/cache
+      - ./.hydradb/auth-token:/run/hydradb/auth-token:ro
+    restart: unless-stopped

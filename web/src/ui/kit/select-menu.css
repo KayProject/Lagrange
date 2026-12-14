@@ -1,0 +1,37 @@
+/* SelectMenu. Theme with these variables; the defaults are a neutral light menu. */
+:root {
+  --sm-bg: #ffffff; --sm-fg: #1d1c1a; --sm-muted: #8a8987; --sm-line: #e6e4e0; --sm-hover: #f1f0ee;
+  --sm-trigger-bg: transparent; --sm-badge-bg: #fbe0dc; --sm-badge-fg: #8f2f1f; --sm-focus: #1d1c1a;
+}
+.sm { position: relative; }
+.sm-trigger {
+  width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 16px;
+  border: 1px solid var(--sm-line); border-radius: 9999px; background: var(--sm-trigger-bg); color: var(--sm-fg);
+  font: inherit; font-size: 15px; text-align: left; cursor: pointer; transition: border-color 160ms ease;
+}
+.sm-trigger:hover { border-color: color-mix(in srgb, var(--sm-fg) 30%, var(--sm-line)); }
+.sm-trigger:focus-visible { outline: 2px solid var(--sm-focus); outline-offset: 2px; }
+.sm-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-placeholder { flex: 1; color: var(--sm-muted); }
+.sm-caret { width: 16px; height: 16px; fill: var(--sm-muted); flex: none; transition: transform 200ms ease; }
+.sm[data-open="true"] .sm-caret { transform: rotate(180deg); }
+.sm-panel {
+  position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 8px); max-height: 320px; overflow-y: auto;
+  margin: 0; padding: 8px; list-style: none; outline: none;
+  background: var(--sm-bg); color: var(--sm-fg); border: 1px solid var(--sm-line); border-radius: 22px;
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.28), 0 2px 8px rgb(0 0 0 / 0.04);
+  animation: sm-in 160ms ease-out;
+}
+.sm .sm-panel:focus, .sm .sm-panel:focus-visible { outline: none; }
+@keyframes sm-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+.sm-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 14px; font-size: 16px; cursor: pointer; }
+.sm-row.is-active { background: var(--sm-hover); }
+.sm-row[aria-selected="true"] .sm-label { font-weight: 600; }
+.sm-row.has-divider { margin-top: 17px; }
+.sm-row.has-divider::before { content: ""; position: absolute; left: -8px; right: -8px; top: -9px; border-top: 1px solid var(--sm-line); }
+.sm-icon { display: grid; place-items: center; width: 22px; height: 22px; color: var(--sm-fg); flex: none; }
+.sm-icon svg { width: 22px; height: 22px; fill: currentColor; }
+.sm-label { flex: 1; min-width: 0; }
+.sm-hint { font-size: 13px; color: var(--sm-muted); white-space: nowrap; }
+.sm-badge { padding: 3px 9px; border-radius: 8px; background: var(--sm-badge-bg); color: var(--sm-badge-fg); font-size: 12px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .sm-panel { animation: none; } .sm-caret { transition: none; } }

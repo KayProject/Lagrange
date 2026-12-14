@@ -1,0 +1,25 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Local state and data
+.hydradb/
+data/
+runs/
+vendor/
+
+# Workbench
+workbench/
+
+.DS_Store

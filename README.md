@@ -1,0 +1,105 @@
+# Lagrange
+
+Lagrange shows what a UK law said on any date, what changed between two dates, and what changed since your team last reviewed it. Every answer names the version it read, the dates that version was in force, the Act or statutory instrument that made each change, and the legislation.gov.uk page it came from. When no version of the law existed on the date you ask about, it says so instead of answering from text that wasn't law yet.
+
+It's built for compliance teams, whose recurring question is "what did this say when we last checked, and what's different now?" Pick Part 14 of the Equality Act 2010 and a review date of 30 June 2011. Lagrange lists the three sections whose wording changed since then, shows the old and new wording side by side, and names the amending legislation: section 194(3)(a) changed on 14 March 2012, when the Charities Act 2011 replaced its reference to the Charities Act 2006. Your team can sign off each change, and the review is saved so the next report starts from it.
+
+Lagrange runs on [SelfGraph](https://pypi.org/project/selfgraph/) 0.3.0 over a local HydraDB 0.5.0 node. It covers 96 Parts of five Acts (355 published versions) from VersionQA-Legal.
+
+## What you can do
+
+- **Read a law on a date.** Choose a Part and a date to see every provision in force then, with the version's start and end dates and a link to that exact version on legislation.gov.uk. Each provision also shows every wording it has had and every amendment made to it.
+- **See the versions.** A timeline of every version, with how many provisions each one added, changed or removed.
+- **Compare two dates.** Every provision whose wording differs, old and new side by side with removed words struck through and inserted words underlined, and the amendment notes in between that name the Act or instrument and the citation.
+- **Check what changed since your last review.** Record the date your team last reviewed a law, then get the comparison from that date to today. Sign off each change, or undo the sign-off.
+- **Trace an amending Act.** List every provision an Act or statutory instrument changed, across all five Acts. For example, the Data Protection, Privacy and Electronic Communications (Amendments etc) (EU Exit) Regulations 2019 changed 546 provisions in the record.
+- **Ask in plain English.** Lagrange works out the law, the date and what's being asked, reads the version in force on that date, and answers with numbered citations that SelfGraph checks against the sources.
+
+The web app covers the first four. The API covers all of them; see [API.md](API.md).
+
+## How it works
+
+Loading the laws makes no model calls. Each Part's versions go into SelfGraph as successive versions of one source, each dated to the day it took effect. SelfGraph quotes a version only from that date until the next one replaces it, so a search "as of" a date reads only the text in force on that date.
+
+Lagrange reads the text by rule. It splits each version into provisions, compares consecutive versions, and parses the amendment notes legislation.gov.uk prints under each provision. A catalog in the graph records:
+
+- the wording of every provision, as one record revised at each version that changes it, so reading it as of a date gives the wording then
+- which provisions each version added, changed or removed
+- each amendment, with its date, what it did, and the Act or instrument that made it
+
+Team reviews are SelfGraph decision records, watchlists are preferences, and sign-offs certify the change records. [NOTES.md](NOTES.md) lists every SelfGraph feature Lagrange uses and why the graph is shaped this way.
+
+## Accuracy
+
+On VersionQA-Legal (547 questions from the VersionRAG paper, [arXiv 2510.08109](https://arxiv.org/abs/2510.08109)), Lagrange is measured against plain vector RAG over the same text, with the same answering model and the same marker. Both use open models on NVIDIA NIM: `nvidia/nemotron-3.5-super-vl-120b-a12b` answers, `nvidia/nemotron-3.5-embed-1b` embeds for the baseline, and `nvidia/nemotron-3-ultra-550b-a55b` marks each answer right or wrong against the reference. Groq's `openai/gpt-oss-120b` answers only if NIM fails.
+
+The baseline follows the paper's naive RAG setup: the dataset's own 512-token chunks, the top 5 by cosine similarity, and VersionRAG's answering prompt, copied verbatim. Every refusal counts as wrong, because every one of the 547 questions has an answer in the record. Refusals are measured separately on 97 questions moved to dates before their Act existed, where refusing is the only correct answer.
+
+All tuning was done on VersionQA-Software. No legal question was used to choose a setting.
+
+RESULTS_PLACEHOLDER
+
+The paper's own numbers used OpenAI models, so they aren't a like-for-like comparison with these. The full tables, including cost and time per question, are in `runs/legal/full/REPORT.md` after a run.
+
+## Run it
+
+Needs Docker, git, [uv](https://docs.astral.sh/uv/) and Node 20 or later.
+
+```bash
+make setup                    # Python env, local HydraDB store and token, .env from .env.example
+make up                       # start HydraDB on loopback ports 17687, 18443, 19090
+make data                     # download VersionQA-Legal and VersionQA-Software at pinned revisions
+make ingest                   # load the laws into SelfGraph, no model calls
+uv run python -m lagrange.ingest --dataset legal --wording   # each provision's wording by date
+make web                      # build the web app
+make serve                    # API and web app on http://localhost:8600
+```
+
+To reproduce the benchmark, add your keys to `.env`, then:
+
+```bash
+make ingest DATASET=software  # the tuning corpus
+make smoke                    # both systems on 50 stratified legal questions
+make baseline run probes      # both systems on all 547 questions, then the refusal probes
+make report                   # writes runs/legal/full/REPORT.md
+```
+
+## Configuration
+
+`.env` holds:
+
+- `NVIDIA_API_KEY`: NVIDIA NIM key, for answering, embeddings and marking
+- `GROQ_API_KEY`: Groq key, for the fallback model
+- `LLM_MODEL`, `JUDGE_MODEL`, `EMBEDDING_MODEL`, `FALLBACK_MODEL`: the models named above
+- `NIM_REQUESTS_PER_MINUTE`: request budget shared by every process, 38 by default, under NIM's limit of about 40 a minute
+- `SELFGRAPH_URI`: the HydraDB Bolt address, `bolt://127.0.0.1:17687`
+
+Reading laws, comparing dates and recording reviews need no key. Only plain-English questions and the benchmark call models.
+
+## Layout
+
+```
+src/lagrange/
+  service.py     what the API answers: wording on a date, comparisons, reviews, sign-off, impact
+  api.py         the HTTP API, which also serves the web app
+  data.py        questions, chunks, and each document's versions in order
+  structure.py   cleans the text, splits provisions, parses amendment notes, diffs versions
+  ontology.py    the graph's entity and relation types
+  ingest.py      loads a corpus into SelfGraph as dated facts
+  pipeline.py    plain-English questions: parse, check the date, read as of it, answer
+  baselines.py   plain vector RAG
+  llm.py         NIM and Groq clients, the shared rate limit, per-question usage
+  judge.py       marking
+  questions.py   full, smoke, software dev and probe sets
+  runner.py      runs a system over a set and records calls, tokens and time per question
+  report.py      the results tables
+web/             the web app (React, Vite); design foundations in web/DESIGN.md
+```
+
+## Data
+
+VersionQA-Legal and VersionQA-Software come from the VersionRAG paper and are published on Hugging Face under the `VersionRAG` organisation. The legal text is Crown copyright under the Open Government Licence v3.0.
+
+## Licence
+
+Apache-2.0. HydraDB is distributed under the Elastic License 2.0 and is pulled as an image, not bundled.
