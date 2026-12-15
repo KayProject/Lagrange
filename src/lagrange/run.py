@@ -16,6 +16,7 @@ async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", default="legal", choices=["legal", "software"])
     ap.add_argument("--set", default="full", help="full | smoke | dev | probes")
+    ap.add_argument("--answer-only", action="store_true", help="write answers; leave marking to eval/mark.py")
     args = ap.parse_args()
     client = Client()
     async with open_graph(args.dataset) as graphs:
@@ -23,6 +24,8 @@ async def main() -> None:
         await system.load_catalog()
         out = run_dir(args.dataset, "lagrange", args.set)
         await answer_all(select(args.dataset, args.set), system.answer, out)
+    if args.answer_only:
+        return
     marked = await mark_all(client, out)
     print(f"lagrange {args.dataset}/{args.set}: {marked.score.mean():.3f} over {len(marked)}")
 

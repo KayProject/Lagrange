@@ -87,6 +87,7 @@ async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", default="legal", choices=["legal", "software"])
     ap.add_argument("--set", default="full", help="full | smoke | dev | probes")
+    ap.add_argument("--answer-only", action="store_true", help="write answers; leave marking to eval/mark.py")
     args = ap.parse_args()
     client = Client()
     index = VectorIndex(client, args.dataset)
@@ -94,6 +95,8 @@ async def main() -> None:
     questions = select(args.dataset, args.set)
     out = run_dir(args.dataset, "naive-rag", args.set)
     await answer_all(questions, naive_rag(client, index), out)
+    if args.answer_only:
+        return
     marked = await mark_all(client, out)
     print(f"naive-rag {args.dataset}/{args.set}: {marked.score.mean():.3f} over {len(marked)}")
 

@@ -57,7 +57,9 @@ Plain RAG declined 188 of the 547 questions. Lagrange declined 71.
 
 **Questions dated before the law existed.** On the 97 questions moved to three years before their Act's first version, Lagrange refused 94 and answered 3. Plain RAG refused all 97, because its search finds no text it can tie to that date either. On the same 97 questions at their real dates, Lagrange wrongly refused 15 and plain RAG 20.
 
-The paper reports 24.5% for naive RAG and 74.8% for VersionRAG, but with OpenAI models, so those numbers are context rather than a like-for-like comparison. The full tables, including cost and time per question, are written to `runs/legal/full/REPORT.md` by `make report`.
+**Cost and latency.** Every model call ran on free tiers, so the money spent is $0. Per question, Lagrange makes 2 model calls with about 11,200 tokens in and 230 out, and spends 5.5 seconds in the model; plain RAG makes 1 model call and 1 embedding call with about 2,000 tokens in and 60 out, and spends 2.3 seconds in the model. Wall-clock time per question was about 55 seconds for both, almost all of it waiting on NVIDIA NIM's shared limit of about 40 requests a minute.
+
+The paper reports 24.5% for naive RAG and 74.8% for VersionRAG, but with OpenAI models, so those numbers are context rather than a like-for-like comparison. The full tables, including cost and time per question, are written to `runs/legal/full/REPORT.md` by `make eval`. The harness is described in [eval/README.md](eval/README.md).
 
 ## Run it
 
@@ -87,8 +89,7 @@ To reproduce the benchmark, add your keys to `.env`, then:
 ```bash
 make ingest DATASET=software  # the tuning corpus
 make smoke                    # both systems on 50 stratified legal questions
-make baseline run probes      # both systems on all 547 questions, then the refusal probes
-make report                   # writes runs/legal/full/REPORT.md
+make eval                     # every published number: 547 questions and 97 probes, both systems, judge panel, report
 ```
 
 ## Configuration
@@ -97,6 +98,7 @@ make report                   # writes runs/legal/full/REPORT.md
 
 - `NVIDIA_API_KEY`: NVIDIA NIM key, for answering, embeddings and marking
 - `GROQ_API_KEY`: Groq key, for the fallback model
+- `NVIDIA_API_KEYS_EXTRA`, `GEMINI_API_KEYS`: optional comma-separated keys that add judges and capacity to the marking panel
 - `LLM_MODEL`, `JUDGE_MODEL`, `EMBEDDING_MODEL`, `FALLBACK_MODEL`: the models named above
 - `NIM_REQUESTS_PER_MINUTE`: request budget shared by every process, 38 by default, under NIM's limit of about 40 a minute
 - `SELFGRAPH_URI`: the HydraDB Bolt address, `bolt://127.0.0.1:17687`
@@ -107,6 +109,7 @@ Reading laws, comparing dates and recording reviews need no key. Only plain-Engl
 
 ```
 Dockerfile       one container: HydraDB, the API and the web app, with the prebuilt graph
+eval/            the benchmark harness: judge panel and how each number is produced
 deploy/start.sh  starts HydraDB, waits until it is healthy, then serves the API
 deploy/modal_app.py  runs the same container on Modal
 src/lagrange/

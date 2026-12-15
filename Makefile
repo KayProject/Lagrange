@@ -1,4 +1,4 @@
-.PHONY: setup up down data ingest web serve smoke dev baseline run probes report
+.PHONY: setup up down data ingest web serve smoke dev baseline run probes report eval mark
 
 PY = uv run python
 DATASET ?= legal
@@ -55,3 +55,15 @@ probes:
 
 report:
 	$(PY) -m lagrange.report --dataset legal --set full
+
+# Every published number: both systems on all 547 questions and the 97 probes, marked by the judge panel.
+eval:
+	$(PY) -m lagrange.baselines --dataset legal --set full --answer-only
+	$(PY) -m lagrange.run --dataset legal --set full --answer-only
+	$(PY) -m lagrange.baselines --dataset legal --set probes --answer-only
+	$(PY) -m lagrange.run --dataset legal --set probes --answer-only
+	$(PY) eval/mark.py
+	$(PY) -m lagrange.report --dataset legal --set full
+
+mark:
+	$(PY) eval/mark.py
