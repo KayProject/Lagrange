@@ -4,7 +4,7 @@ Lagrange shows what a UK law said on any date, what changed between two dates, a
 
 It's built for compliance teams, whose recurring question is "what did this say when we last checked, and what's different now?" Pick Part 14 of the Equality Act 2010 and a review date of 30 June 2011. Lagrange lists the three sections whose wording changed since then, shows the old and new wording side by side, and names the amending legislation: section 194(3)(a) changed on 14 March 2012, when the Charities Act 2011 replaced its reference to the Charities Act 2006. Your team can sign off each change, and the review is saved so the next report starts from it.
 
-Try it at [lagrange.namite.xyz](https://lagrange.namite.xyz). Lagrange runs on [SelfGraph](https://pypi.org/project/selfgraph/) 0.3.0 over a local HydraDB 0.5.0 node. It covers 96 Parts of five Acts (355 published versions) from VersionQA-Legal.
+Try it at [lagrange.namite.xyz](https://lagrange.namite.xyz), or watch the [walkthrough](https://youtu.be/OlOfCR2J1JY). Lagrange runs on [SelfGraph](https://pypi.org/project/selfgraph/) 0.3.0 over a local HydraDB 0.5.0 node. It covers 96 Parts of five Acts (355 published versions) from VersionQA-Legal.
 
 ## What you can do
 
