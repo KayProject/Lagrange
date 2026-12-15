@@ -4,7 +4,7 @@ Lagrange shows what a UK law said on any date, what changed between two dates, a
 
 It's built for compliance teams, whose recurring question is "what did this say when we last checked, and what's different now?" Pick Part 14 of the Equality Act 2010 and a review date of 30 June 2011. Lagrange lists the three sections whose wording changed since then, shows the old and new wording side by side, and names the amending legislation: section 194(3)(a) changed on 14 March 2012, when the Charities Act 2011 replaced its reference to the Charities Act 2006. Your team can sign off each change, and the review is saved so the next report starts from it.
 
-Lagrange runs on [SelfGraph](https://pypi.org/project/selfgraph/) 0.3.0 over a local HydraDB 0.5.0 node. It covers 96 Parts of five Acts (355 published versions) from VersionQA-Legal.
+Try it at [lagrange.namite.xyz](https://lagrange.namite.xyz). Lagrange runs on [SelfGraph](https://pypi.org/project/selfgraph/) 0.3.0 over a local HydraDB 0.5.0 node. It covers 96 Parts of five Acts (355 published versions) from VersionQA-Legal.
 
 ## What you can do
 
@@ -31,7 +31,7 @@ Team reviews are SelfGraph decision records, watchlists are preferences, and sig
 
 ## Accuracy
 
-On VersionQA-Legal (547 questions from the VersionRAG paper, [arXiv 2510.08109](https://arxiv.org/abs/2510.08109)), Lagrange is measured against plain vector RAG over the same text, with the same answering model and the same judges. Both use open models on NVIDIA NIM: `nvidia/nemotron-3.5-super-vl-120b-a12b` answers and `nvidia/nemotron-3.5-embed-1b` embeds for the baseline. A different model marks each answer right or wrong against the reference. Groq's `openai/gpt-oss-120b` answers only if NIM fails, and never marks.
+On VersionQA-Legal (547 questions from the VersionRAG paper, [arXiv 2510.08109](https://arxiv.org/abs/2510.08109)), Lagrange is measured against plain vector RAG over the same text, with the same answering model and the same judges. Both use open models on NVIDIA NIM: `nvidia/nemotron-3.5-super-vl-120b-a12b` answers and `nvidia/nemotron-3.5-embed-1b` embeds for the baseline. Other models mark each answer right or wrong against the reference. Groq's `openai/gpt-oss-120b` answers only if NIM fails, and never marks.
 
 The baseline follows the paper's naive RAG setup: the dataset's own 512-token chunks, the top 5 by cosine similarity, and VersionRAG's answering prompt, copied verbatim. Every refusal counts as wrong, because every one of the 547 questions has an answer in the record. Refusals are measured separately on 97 questions moved to dates before their Act existed, where refusing is the only correct answer.
 
