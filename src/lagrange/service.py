@@ -298,6 +298,9 @@ class Service:
         tid = await self._team(team)
         version = self.in_force(key, reviewed_on)
         did = f"decision:review-{slug(team)}-{slug(key)}-{reviewed_on.isoformat()}"
+        existing = await self.graph.decisions.get(did)
+        if existing is not None:  # the same review saved again
+            return self._review_json(existing)
         trace = await self.graph.decisions.create(
             f"Review of {doc.title}", id=did, actor_entity=tid, outcome_entity=part_id(doc),
             summary=f"Version {version.label}, in force from {version.valid_from.isoformat()}" if version
@@ -339,7 +342,11 @@ class Service:
 
     async def watch(self, team: str, key: str) -> dict:
         tid = await self._team(team)
-        pref = await self.graph.preferences.create(tid, "watches", part_id(self._doc(key)), strength=1.0)
+        law = part_id(self._doc(key))
+        page = await self.graph.preferences.list(tid, key="watches")
+        pref = next((p for p in page.items if p.value_entity == law), None)  # already on the list
+        if pref is None:
+            pref = await self.graph.preferences.create(tid, "watches", law, strength=1.0)
         return {"team": team, "law": key, "id": pref.id}
 
     async def watchlist(self, team: str) -> list[dict]:
