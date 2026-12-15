@@ -97,7 +97,7 @@ class Service:
 
     def _doc(self, key: str):
         if key not in self.docs:
-            raise NotFoundError(f"no law with key {key!r}")
+            raise NotFoundError("Law", key, f"No law with key {key!r}")
         return self.docs[key]
 
     def versions(self, key: str) -> list[VersionInfo]:
@@ -209,7 +209,7 @@ class Service:
         rels = await self.graph.relations.list(from_entity=provision_id(doc, ref), type="IN_PART", limit=5,
                                                include_invalidated=True)
         if not rels.items:
-            raise NotFoundError(f"{doc.title} has no provision {ref}")
+            raise NotFoundError("Provision", ref, f"{doc.title} has no provision {ref}")
         revisions = await self.graph.relations.versions(rels.items[0].id)
         rows = sorted(revisions, key=lambda v: v.event_time)
         return {"law": key, "title": doc.title, "ref": ref,
@@ -370,7 +370,7 @@ class Service:
         """Every provision an amending Act or instrument changed, walking the graph backwards from it."""
         start = await self.graph.entities.get(instrument_id)
         if start is None:
-            raise NotFoundError(f"no instrument {instrument_id}")
+            raise NotFoundError("Instrument", instrument_id, f"No instrument {instrument_id}")
         result = await self.graph.neighbors(instrument_id, depth=2, direction="in", types=["MADE_BY", "AMENDED_BY"],
                                             limit=1000)
         names = {n.entity.id: n.entity for n in result.neighbors}
