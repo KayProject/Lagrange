@@ -61,7 +61,16 @@ The paper reports 24.5% for naive RAG and 74.8% for VersionRAG, but with OpenAI 
 
 ## Run it
 
-Needs Docker, git, [uv](https://docs.astral.sh/uv/) and Node 20 or later.
+The quickest way is the container, which holds HydraDB, the API and the web app, and downloads the prebuilt graph from this repository's `graph-v1` release while it builds:
+
+```bash
+docker build -t lagrange .
+docker run -p 8600:8600 -e NVIDIA_API_KEY=your-key lagrange    # http://localhost:8600
+```
+
+The key is only needed for plain-English questions. `deploy/modal_app.py` runs the same container on Modal.
+
+To build everything from source instead, you need Docker, git, [uv](https://docs.astral.sh/uv/) and Node 20 or later.
 
 ```bash
 make setup                    # Python env, local HydraDB store and token, .env from .env.example
@@ -97,6 +106,9 @@ Reading laws, comparing dates and recording reviews need no key. Only plain-Engl
 ## Layout
 
 ```
+Dockerfile       one container: HydraDB, the API and the web app, with the prebuilt graph
+deploy/start.sh  starts HydraDB, waits until it is healthy, then serves the API
+deploy/modal_app.py  runs the same container on Modal
 src/lagrange/
   service.py     what the API answers: wording on a date, comparisons, reviews, sign-off, impact
   api.py         the HTTP API, which also serves the web app
