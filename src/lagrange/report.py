@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .config import JUDGE_MODEL, LLM_MODEL, EMBEDDING_MODEL, FALLBACK_MODEL, RUNS
+from .config import LLM_MODEL, EMBEDDING_MODEL, FALLBACK_MODEL, RUNS
 from .data import QUESTION_TYPES
 
 SYSTEMS = ["naive-rag", "lagrange"]
@@ -34,7 +34,7 @@ def load(dataset: str, tag: str, system: str) -> pd.DataFrame | None:
     a = read(out / "answers.jsonl").drop_duplicates("qid", keep="last")
     m = read(out / "marks.jsonl").drop_duplicates("qid", keep="last")
     df = a.merge(m[["qid", "score", "judge"]], on="qid", how="inner")
-    df["fallback_judge"] = df.judge.apply(lambda p: any(x.startswith("groq:") for x in (p or [])))
+    df["fallback_judge"] = df.judge.apply(lambda p: any(x == f"groq:{FALLBACK_MODEL}" for x in (p or [])))
     df["declined"] = df.refused | df.answer.fillna("").str.contains(_DECLINE)
     df.loc[df.refused & (df.qtype != "Probe: before the Act existed"), "score"] = 0  # every refusal counts as wrong
     return df
@@ -83,21 +83,28 @@ def build(dataset: str, tag: str) -> str:
     if not frames:
         return f"No marked runs under runs/{dataset}/{tag}."
     marked_by_fallback = sum(int(f.fallback_judge.sum()) for f in frames.values())
+    judges = pd.concat([f.judge.str[0] for f in frames.values()]).value_counts()
+    if len(judges) == 1:
+        marking = f"`{judges.index[0].split(':', 1)[1]}` marks each answer against the reference."
+    else:
+        panel = ", ".join(f"`{j.split(':', 1)[1]}` ({n // len(frames)})" for j, n in judges.items())
+        marking = ("A panel of judges marks each answer against the reference. Each question goes to one judge, "
+                   f"which marks both systems' answers to it. Questions per judge: {panel}.")
     lines = [f"# {dataset} / {tag}", "",
              f"Both systems answer with the same open model, `{LLM_MODEL}` on NVIDIA NIM, and search with "
-             f"`{EMBEDDING_MODEL}`. `{JUDGE_MODEL}` marks each answer against the reference. "
+             f"`{EMBEDDING_MODEL}`. {marking} "
              f"`{FALLBACK_MODEL}` on Groq answers only when NIM fails. Every refusal or non-answer counts as wrong.", "",
              "The paper's rows below used OpenAI models (gpt-5.4-mini answering, text-embedding-3-small, gpt-5.4 "
              "marking), so they are context, not a like-for-like comparison. The comparison this report makes is "
-             "Lagrange against plain vector RAG on the same open model, the same text and the same marker.", "",
+             "Lagrange against plain vector RAG on the same open model, the same text and the same judge for each question.", "",
              accuracy_table(frames, with_paper=(dataset == "legal" and tag == "full")), "",
              "## Refusals and non-answers", "", "Explicit refusals plus answers that decline by phrase match. Explicit refusals are scored 0; the marker also scores declining answers 0.", "", refusal_table(frames), "",
              "## Cost and latency per question (answering only)", "",
-             "Every call ran on the free tiers of NVIDIA NIM and Groq, so the money spent is $0. Cost is shown as "
+             "Every call ran on free tiers (NVIDIA NIM, Groq, and Gemini for some marking), so the money spent is $0. Cost is shown as "
              "the work each answer takes: model calls, tokens and seconds. Seconds include waiting for NIM's "
              "rate limit of about 40 requests a minute, which is shared by everything running at once; the "
              "wait column separates it out.", "", cost_table(frames), "",
-             f"Answers marked by the fallback model: {marked_by_fallback}."]
+             f"Answers marked by the fallback answering model: {marked_by_fallback}."]
     probes = {s: f for s in SYSTEMS if (f := load(dataset, "probes", s)) is not None} if dataset == "legal" else {}
     if probes:
         lines += ["", "## Refusal probes: questions dated before the Act existed", "",

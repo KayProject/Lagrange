@@ -31,31 +31,33 @@ Team reviews are SelfGraph decision records, watchlists are preferences, and sig
 
 ## Accuracy
 
-On VersionQA-Legal (547 questions from the VersionRAG paper, [arXiv 2510.08109](https://arxiv.org/abs/2510.08109)), Lagrange is measured against plain vector RAG over the same text, with the same answering model and the same marker. Both use open models on NVIDIA NIM: `nvidia/nemotron-3.5-super-vl-120b-a12b` answers and `nvidia/nemotron-3.5-embed-1b` embeds for the baseline. A different model marks each answer right or wrong against the reference. Groq's `openai/gpt-oss-120b` answers only if NIM fails, and never marks.
+On VersionQA-Legal (547 questions from the VersionRAG paper, [arXiv 2510.08109](https://arxiv.org/abs/2510.08109)), Lagrange is measured against plain vector RAG over the same text, with the same answering model and the same judges. Both use open models on NVIDIA NIM: `nvidia/nemotron-3.5-super-vl-120b-a12b` answers and `nvidia/nemotron-3.5-embed-1b` embeds for the baseline. A different model marks each answer right or wrong against the reference. Groq's `openai/gpt-oss-120b` answers only if NIM fails, and never marks.
 
 The baseline follows the paper's naive RAG setup: the dataset's own 512-token chunks, the top 5 by cosine similarity, and VersionRAG's answering prompt, copied verbatim. Every refusal counts as wrong, because every one of the 547 questions has an answer in the record. Refusals are measured separately on 97 questions moved to dates before their Act existed, where refusing is the only correct answer.
 
 All tuning was done on VersionQA-Software. No legal question was used to choose a setting.
 
-### Results so far
+### Results
 
-On a stratified sample of 50 legal questions, with `nvidia/nemotron-3-ultra-550b-a55b` marking:
+All 547 questions, marked by a panel of six judges: `gemini-flash-lite-latest`, `stepfun-ai/step-5-preview`, `thinkingmachines/inkling-2-small`, `minimaxai/minimax-m3.1-flash`, `mistralai/mistral-large-4-1t-a52b` and `qwen/qwen3.8-27b`. Each question goes to one judge, which marks both systems' answers to it, so every comparison is between answers marked by the same model. None of the judges is the answering model.
 
 | Question type | Plain RAG | Lagrange |
 |---|---:|---:|
-| Content retrieval | 75.0% | 50.0% |
-| Content retrieval, complex | 50.0% | 37.5% |
-| Content of a specific version | 75.0% | 75.0% |
-| Listing versions | 50.0% | 100.0% |
-| What changed, stated | 33.3% | 88.9% |
-| What changed, implied | 11.1% | 77.8% |
-| **Overall** | **48.0%** | **72.0%** |
+| Content retrieval | 68.8% | 66.7% |
+| Content retrieval, complex | 43.0% | 50.0% |
+| Content of a specific version | 66.0% | 82.5% |
+| Listing versions | 28.4% | 100.0% |
+| What changed, stated | 24.2% | 87.9% |
+| What changed, implied | 32.9% | 87.1% |
+| **Overall** | **44.2%** | **79.3%** |
 
-Lagrange answers questions about versions and changes far more often, because it reads them from the graph instead of hoping the right chunks come back from a similarity search. Plain RAG did better on plain content questions, where a section is named and its text is enough. Lagrange's passage search often missed the section the question named, so it now reads a named provision's wording as of the date and switches to the Part that holds it. On the 120-question software tuning set that change gained one answer and lost none. The sample above was run before it.
+Lagrange answers 35 more questions in every hundred. The gap is in the questions a compliance team actually asks: which versions exist, and what changed between them. Lagrange reads those from the graph, so it gets nearly all of them right, while plain RAG has to hope the right chunks come back from a similarity search and often answers that the context doesn't say. On plain content questions, where one section's text is enough, the two are level.
 
-Answers for all 547 questions and the 97 pre-existence probes are written for both systems. They are being marked by a panel of four NIM models (`mistralai/mistral-large-4-1t-a52b`, `minimaxai/minimax-m3.1-flash`, `stepfun-ai/step-5-preview`, `thinkingmachines/inkling-2-small`). Each question is assigned one of them, which marks both systems' answers to it, so every comparison is between answers marked by the same model. The full table will replace this section when marking finishes.
+Plain RAG declined 188 of the 547 questions. Lagrange declined 71.
 
-The paper's own numbers used OpenAI models, so they aren't a like-for-like comparison with these. The full tables, including cost and time per question, are in `runs/legal/full/REPORT.md` after a run.
+**Questions dated before the law existed.** On the 97 questions moved to three years before their Act's first version, Lagrange refused 94 and answered 3. Plain RAG refused all 97, because its search finds no text it can tie to that date either. On the same 97 questions at their real dates, Lagrange wrongly refused 15 and plain RAG 20.
+
+The paper reports 24.5% for naive RAG and 74.8% for VersionRAG, but with OpenAI models, so those numbers are context rather than a like-for-like comparison. The full tables, including cost and time per question, are written to `runs/legal/full/REPORT.md` by `make report`.
 
 ## Run it
 
