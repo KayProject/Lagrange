@@ -30,6 +30,9 @@ JUDGE_MODEL = os.getenv("JUDGE_MODEL") or "nvidia/nemotron-3-ultra-550b-a55b"
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL") or "nvidia/nemotron-3.5-embed-1b"
 FALLBACK_MODEL = os.getenv("FALLBACK_MODEL") or "openai/gpt-oss-120b"
 NIM_RPM = int(os.getenv("NIM_REQUESTS_PER_MINUTE") or 38)
+# Paid list price of the answer model in USD per million tokens, for the report's cost column.
+LLM_PRICE_IN = float(os.getenv("LLM_PRICE_IN_PER_M") or 0.15)
+LLM_PRICE_OUT = float(os.getenv("LLM_PRICE_OUT_PER_M") or 0.50)
 GROQ_RPM = 25
 
 SELFGRAPH_URI = os.getenv("SELFGRAPH_URI") or "bolt://127.0.0.1:17687"

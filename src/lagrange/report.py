@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .config import LLM_MODEL, EMBEDDING_MODEL, FALLBACK_MODEL, RUNS
+from .config import LLM_PRICE_IN, LLM_PRICE_OUT, LLM_MODEL, EMBEDDING_MODEL, FALLBACK_MODEL, RUNS
 from .data import QUESTION_TYPES
 
 SYSTEMS = ["naive-rag", "lagrange"]
@@ -56,14 +56,16 @@ def accuracy_table(frames: dict[str, pd.DataFrame], with_paper: bool) -> str:
 
 def cost_table(frames: dict[str, pd.DataFrame]) -> str:
     head = ("| System | Mean s / Q | Median s | p95 s | Model s / Q | Rate-limit wait s / Q | LLM calls / Q | "
-            "Embedding calls / Q | Tokens in / Q | Tokens out / Q | Answers via fallback |\n|---|" + "---:|" * 10)
+            "Embedding calls / Q | Tokens in / Q | Tokens out / Q | List price $ / Q | List price $ / 1,000 Q | "
+            "Answers via fallback |\n|---|" + "---:|" * 12)
     rows = []
     for name, df in frames.items():
         rows.append(
             f"| {name} | {df.seconds.mean():.2f} | {df.seconds.median():.2f} | {df.seconds.quantile(0.95):.2f} | "
             f"{df.model_seconds.mean():.2f} | {df.rate_wait_seconds.mean():.2f} | {df.llm_calls.mean():.2f} | "
             f"{df.embed_calls.mean():.2f} | {df.prompt_tokens.mean():.0f} | {df.completion_tokens.mean():.0f} | "
-            f"{int((df.fallback_calls > 0).sum())} |"
+            f"{(usd := (df.prompt_tokens.mean() * LLM_PRICE_IN + df.completion_tokens.mean() * LLM_PRICE_OUT) / 1e6):.5f} | "
+            f"{usd * 1000:.2f} | {int((df.fallback_calls > 0).sum())} |"
         )
     return "\n".join([head, *rows])
 
@@ -100,8 +102,10 @@ def build(dataset: str, tag: str) -> str:
              accuracy_table(frames, with_paper=(dataset == "legal" and tag == "full")), "",
              "## Refusals and non-answers", "", "Explicit refusals plus answers that decline by phrase match. Explicit refusals are scored 0; the marker also scores declining answers 0.", "", refusal_table(frames), "",
              "## Cost and latency per question (answering only)", "",
-             "Every call ran on free tiers (NVIDIA NIM, Groq, and Gemini for some marking), so the money spent is $0. Cost is shown as "
-             "the work each answer takes: model calls, tokens and seconds. Seconds include waiting for NIM's "
+             "The benchmark ran on free tiers, so it cost nothing, but a deployment would pay for its model calls. "
+             f"The list-price columns price every token at the answer model's paid rate, ${LLM_PRICE_IN:.2f} per million in and "
+             f"${LLM_PRICE_OUT:.2f} per million out; the baseline's few embedding tokens are priced at the same input rate, "
+             "which overstates them. Seconds include waiting for NIM's "
              "rate limit of about 40 requests a minute, which is shared by everything running at once; the "
              "wait column separates it out.", "", cost_table(frames), "",
              f"Answers marked by the fallback answering model: {marked_by_fallback}."]

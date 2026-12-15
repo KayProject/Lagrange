@@ -57,7 +57,9 @@ Plain RAG declined 188 of the 547 questions. Lagrange declined 71.
 
 **Questions dated before the law existed.** On the 97 questions moved to three years before their Act's first version, Lagrange refused 94 and answered 3. Plain RAG refused all 97, because its search finds no text it can tie to that date either. On the same 97 questions at their real dates, Lagrange wrongly refused 15 and plain RAG 20.
 
-**Cost and latency.** Every model call ran on free tiers, so the money spent is $0. Per question, Lagrange makes 2 model calls with about 11,200 tokens in and 230 out, and spends 5.5 seconds in the model; plain RAG makes 1 model call and 1 embedding call with about 2,000 tokens in and 60 out, and spends 2.3 seconds in the model. Wall-clock time per question was about 55 seconds for both, almost all of it waiting on NVIDIA NIM's shared limit of about 40 requests a minute.
+**Cost.** The benchmark ran on free tiers, but a real deployment pays for its model calls. At the answer model's paid list price, $0.15 per million input tokens and $0.50 per million output tokens (DeepInfra and Together AI, December 2026), a Lagrange answer costs $0.0018 and a plain RAG answer $0.0003: $1.79 and $0.33 per thousand questions. Lagrange reads more of the law for each question, about 11,200 tokens in against 2,000, and that reading is where its accuracy comes from. Reading a law on a date, comparing two dates and recording reviews make no model calls at all; only plain-English questions do. Hosting is one container running HydraDB and the API with half a CPU and 1.5 GB of memory, always on, which is about $26 a month at Modal's list prices.
+
+**Latency.** Per question, Lagrange spends 5.5 seconds in the model and plain RAG 2.3. Wall-clock time during the benchmark was about 55 seconds for both, almost all of it waiting on NVIDIA NIM's free limit of about 40 requests a minute. In the live app, reading a law, comparing dates and saving a review each take 1 to 2 seconds, and a plain-English question about 7.
 
 The paper reports 24.5% for naive RAG and 74.8% for VersionRAG, but with OpenAI models, so those numbers are context rather than a like-for-like comparison. The full tables, including cost and time per question, are written to `runs/legal/full/REPORT.md` by `make eval`. The harness is described in [eval/README.md](eval/README.md).
 
@@ -100,6 +102,7 @@ make eval                     # every published number: 547 questions and 97 pro
 - `GROQ_API_KEY`: Groq key, for the fallback model
 - `NVIDIA_API_KEYS_EXTRA`, `GEMINI_API_KEYS`: optional comma-separated keys that add judges and capacity to the marking panel
 - `LLM_MODEL`, `JUDGE_MODEL`, `EMBEDDING_MODEL`, `FALLBACK_MODEL`: the models named above
+- `LLM_PRICE_IN_PER_M`, `LLM_PRICE_OUT_PER_M`: the answer model's paid price in USD per million tokens, for the report's cost columns (0.15 and 0.50 by default)
 - `NIM_REQUESTS_PER_MINUTE`: request budget shared by every process, 38 by default, under NIM's limit of about 40 a minute
 - `SELFGRAPH_URI`: the HydraDB Bolt address, `bolt://127.0.0.1:17687`
 
